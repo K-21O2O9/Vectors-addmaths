@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium 2D Vectors - Masterclass</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- MathJax for rendering Mathematical equations -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        premium: {
+                            black: '#0a0a0a',
+                            dark: '#121212',
+                            gray: '#1f1f1f',
+                            border: '#2a2a2a',
+                            blue: '#2563eb',
+                            blueglow: '#3b82f6',
+                            yellow: '#fbbf24',
+                            yellowglow: '#f59e0b',
+                            text: '#f5f5f5',
+                            muted: '#a3a3a3'
+                        }
+                    },
+                    boxShadow: {
+                        'neon-blue': '0 0 20px rgba(59, 130, 246, 0.4)',
+                        'neon-yellow': '0 0 20px rgba(251, 191, 36, 0.4)',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { 
+            font-family: 'Outfit', sans-serif; 
+            background-color: #0a0a0a;
+            color: #f5f5f5;
+        }
+        
+        .math-block { 
+            overflow-x: auto; 
+            padding: 14px 18px; 
+            background: #171717;
+            border-left: 4px solid #2563eb;
+            border-radius: 0 8px 8px 0;
+            font-family: 'JetBrains Mono', monospace;
+            margin: 1rem 0;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .math-block.yellow {
+            border-left-color: #fbbf24;
+        }
+
+        /* Premium Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: #262626; border-radius: 4px; border: 2px solid #0a0a0a; }
+        ::-webkit-scrollbar-thumb:hover { background: #3b82f6; }
+
+        .glass-panel {
+            background: rgba(18, 18, 18, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        .gradient-text {
+            background: linear-gradient(90deg, #3b82f6, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        canvas { touch-action: none; }
+        
+        .sidebar-transition { transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        .svg-diagram {
+            filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.25));
+        }
+
+        .section-view {
+            display: none;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        .section-view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="antialiased flex h-screen overflow-hidden selection:bg-premium-yellow selection:text-premium-black">
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="bg-premium-dark w-80 flex-shrink-0 flex flex-col h-full absolute md:relative z-40 sidebar-transition -translate-x-full md:translate-x-0 border-r border-premium-border shadow-2xl">
+        <div class="p-6 flex justify-between items-center border-b border-premium-border">
+            <h2 class="text-2xl font-black tracking-tight flex items-center">
+                <i class="fa-solid fa-compass-drafting text-premium-yellow mr-3 text-xl"></i> 
+                VECTORS <span class="text-premium-blue ml-2 text-xs bg-premium-blue/20 px-2 py-0.5 rounded border border-premium-blue/40">MASTER</span>
+            </h2>
+            <button id="closeSidebar" class="md:hidden text-premium-muted hover:text-white transition">
+                <i class="fa-solid fa-times text-2xl"></i>
+            </button>
+        </div>
+        <nav class="flex-1 overflow-y-auto py-6 px-4 space-y-1 custom-scrollbar flex flex-col">
+            <button onclick="switchSection('home')" data-target="home" class="nav-link w-full flex items-center px-4 py-3.5 rounded-xl bg-premium-gray/50 text-white font-semibold transition group border border-premium-border">
+                <i class="fa-solid fa-house w-8 text-premium-yellow transition group-hover:scale-110"></i> Home Dashboard
+            </button>
+            <button onclick="switchSection('notation')" data-target="notation" class="nav-link w-full flex items-center px-4 py-3.5 rounded-xl hover:bg-premium-gray/50 text-premium-muted hover:text-white transition group border border-transparent">
+                <i class="fa-solid fa-pen-nib w-8 text-premium-blue transition group-hover:scale-110"></i> 1. Notation & Basics
+            </button>
+            <button onclick="switchSection('magnitude')" data-target="magnitude" class="nav-link w-full flex items-center px-4 py-3.5 rounded-xl hover:bg-premium-gray/50 text-premium-muted hover:text-white transition group border border-transparent">
+                <i class="fa-solid fa-ruler-combined w-8 text-premium-blue transition group-hover:scale-110"></i> 2. Magnitude & Units
+            </button>
+            
+            <div class="pt-3 pb-1 px-2"><span class="text-xs font-bold text-premium-muted uppercase tracking-wider">Advanced Core</span></div>
+            
+            <button onclick="switchSection('paths')" data-target="paths" class="nav-link w-full flex items-center px-4 py-3.5 rounded-xl hover:bg-premium-gray/50 text-premium-muted hover:text-white transition group border border-transparent">
+                <i class="fa-solid fa-route w-8 text-premium-yellow transition group-hover:scale-110"></i> 3. Vector Paths & Routes
+            </button>
+            <button onclick="switchSection('formulas')" data-target="formulas" class="nav-link w-full flex items-center px-4 py-3.5 rounded-xl hover:bg-premium-gray/50 text-premium-muted hover:text-white transition group border border-transparent">
+                <i class="fa-solid fa-square-root-variable w-8 text-premium-yellow transition group-hover:scale-110"></i> 4. Master Formulas
+            </button>
+            <button onclick="switchSection('collinearity')" data-target="collinearity" class="nav-link w-full flex items-center px-4 py-3.5 rounded-xl hover:bg-premium-gray/50 text-premium-muted hover:text-white transition group border border-transparent">
+                <i class="fa-solid fa-align-center w-8 text-premium-yellow transition group-hover:scale-110"></i> 5. Collinearity & Ratios
+            </button>
+            
+            <div class="pt-3 pb-1 px-2"><span class="text-xs font-bold text-premium-muted uppercase tracking-wider">Interactive & Practice</span></div>
+            
+            <button onclick="switchSection('interactive')" data-target="interactive" class="nav-link w-full flex items-center px-4 py-3.5 rounded-xl hover:bg-premium-gray/50 text-premium-muted hover:text-white transition group border border-transparent">
+                <i class="fa-solid fa-gamepad w-8 text-premium-blue transition group-hover:scale-110"></i> 6. Interactive Graph
+            </button>
+            <button onclick="switchSection('examples')" data-target="examples" class="nav-link w-full flex items-center px-4 py-3.5 rounded-xl hover:bg-premium-gray/50 text-premium-muted hover:text-white transition group border border-transparent">
+                <i class="fa-solid fa-chalkboard-user w-8 text-premium-blue transition group-hover:scale-110"></i> 7. Worked Exam Examples
+            </button>
+            
+            <div class="pt-4 mt-2 border-t border-premium-border mb-4">
+                <button onclick="switchSection('quiz')" data-target="quiz" class="nav-link w-full flex items-center justify-center px-4 py-4 rounded-xl bg-premium-blue hover:bg-blue-600 text-white font-bold transition shadow-neon-blue">
+                    <i class="fa-solid fa-skull mr-2"></i> Hard 40-Q Exam Quiz
+                </button>
+            </div>
+            
+            <div class="mt-auto pt-6 pb-2">
+                <div class="text-center bg-premium-gray/30 rounded-xl py-3 border border-premium-border">
+                    <p class="text-[10px] font-black text-premium-muted uppercase tracking-widest leading-none">Made By</p>
+                    <p class="text-sm font-black text-white tracking-wider mt-1">K210209<span class="text-premium-yellow">♤</span> Studios</p>
+                </div>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Overlay for mobile -->
+    <div id="sidebarOverlay" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-30 hidden transition-opacity"></div>
+
+    <!-- Main Content -->
+    <main class="flex-1 h-full overflow-y-auto relative scroll-smooth" id="mainScroll">
+        
+        <!-- Premium Header -->
+        <header class="sticky top-0 z-20 glass-panel border-b border-premium-border px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center">
+                <div class="flex flex-col items-center mr-5 mt-1">
+                    <button id="openSidebar" class="text-premium-muted hover:text-premium-yellow focus:outline-none transition">
+                        <i class="fa-solid fa-bars-staggered text-2xl"></i>
+                    </button>
+                    <span class="text-[8px] font-black tracking-widest text-premium-muted mt-1 text-center leading-tight uppercase">Made By<br>K210209♤ Studios</span>
+                </div>
+                <h1 id="headerTitle" class="text-xl md:text-2xl font-bold tracking-tight text-white">Home Dashboard</h1>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span class="text-xs font-bold bg-premium-yellow text-premium-black py-1.5 px-4 rounded-full shadow-neon-yellow">
+                    SYLLABUS 4037 / O LEVEL
+                </span>
+            </div>
+        </header>
+
+        <div class="p-6 md:p-12 max-w-6xl mx-auto pb-32">
+            
+            <!-- ================= HOME SECTION ================= -->
+            <section id="view-home" class="section-view active space-y-10">
+                <div class="relative rounded-3xl p-8 md:p-16 text-center overflow-hidden border border-premium-border bg-premium-dark shadow-2xl">
+                    <div class="absolute top-0 right-0 w-80 h-80 bg-premium-blue rounded-full mix-blend-screen filter blur-[120px] opacity-25"></div>
+                    <div class="absolute bottom-0 left-0 w-80 h-80 bg-premium-yellow rounded-full mix-blend-screen filter blur-[120px] opacity-15"></div>
+                    
+                    <div class="relative z-10 space-y-6">
+                        <span class="inline-block px-4 py-1.5 rounded-full bg-premium-blue/20 text-premium-blueglow text-xs font-bold uppercase tracking-widest border border-premium-blue/40">Ultimate 2D Vector Masterclass</span>
+                        <h1 class="text-5xl md:text-7xl font-black tracking-tighter">
+                            Master <span class="gradient-text">Vector Geometry</span>
+                        </h1>
+                        <p class="text-lg md:text-xl text-premium-muted max-w-3xl mx-auto leading-relaxed font-light">
+                            Welcome to the definitive reference for Add Math 2D Vectors. All study chapters, rigorous path walkthroughs, and exam practice modules are organized inside the hamburger navigation menu on the left.
+                        </p>
+                        <div class="flex flex-col sm:flex-row justify-center gap-4 pt-4">
+                            <button onclick="switchSection('paths')" class="bg-premium-yellow text-premium-black font-bold py-4 px-8 rounded-xl hover:bg-yellow-400 shadow-neon-yellow transition duration-300">
+                                <i class="fa-solid fa-route mr-2"></i> Explore Vector Paths
+                            </button>
+                            <button onclick="switchSection('quiz')" class="border-2 border-premium-blue text-premium-blue hover:bg-premium-blue hover:text-white font-bold py-4 px-8 rounded-xl transition duration-300">
+                                <i class="fa-solid fa-skull mr-2"></i> Launch Hard 40-Q Quiz
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div onclick="switchSection('paths')" class="glass-panel p-6 rounded-2xl cursor-pointer hover:border-premium-yellow transition group">
+                        <div class="w-12 h-12 rounded-xl bg-premium-yellow/10 flex items-center justify-center text-premium-yellow text-xl mb-4 group-hover:scale-110 transition border border-premium-yellow/30">
+                            <i class="fa-solid fa-route"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 text-white">Path Traversal & Rules</h3>
+                        <p class="text-sm text-premium-muted">Deep dive into polygon vector navigation, direction reversal rules, and geometric proofs.</p>
+                    </div>
+                    <div onclick="switchSection('interactive')" class="glass-panel p-6 rounded-2xl cursor-pointer hover:border-premium-blue transition group">
+                        <div class="w-12 h-12 rounded-xl bg-premium-blue/10 flex items-center justify-center text-premium-blueglow text-xl mb-4 group-hover:scale-110 transition border border-premium-blue/30">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 text-white">Interactive Playground</h3>
+                        <p class="text-sm text-premium-muted">Test vectors \(\mathbf{a}\) and \(\mathbf{b}\) dynamically using live sliders and real-time canvas rendering.</p>
+                    </div>
+                    <div onclick="switchSection('quiz')" class="glass-panel p-6 rounded-2xl cursor-pointer hover:border-red-500 transition group">
+                        <div class="w-12 h-12 rounded-xl bg-red-500/10 flex items-center justify-center text-red-400 text-xl mb-4 group-hover:scale-110 transition border border-red-500/30">
+                            <i class="fa-solid fa-skull"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 text-white">40 Hard Questions</h3>
+                        <p class="text-sm text-premium-muted">Test your mastery with high-difficulty exam questions complete with score tracking and diagrams.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= SECTION 1: NOTATION & BASICS ================= -->
+            <section id="view-notation" class="section-view space-y-8">
+                <div class="flex items-center border-b border-premium-border pb-4">
+                    <span class="w-12 h-12 rounded-xl bg-premium-blue/20 flex items-center justify-center text-premium-blueglow text-xl font-bold mr-4 border border-premium-blue/40">1</span>
+                    <div>
+                        <h2 class="text-3xl font-bold text-white">Vector Notation & Core Basics</h2>
+                        <p class="text-premium-muted text-sm">Foundational principles of magnitude, direction, and vector representation.</p>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-8 rounded-2xl space-y-6">
+                    <h3 class="text-2xl font-bold text-premium-yellow">What is a Vector?</h3>
+                    <p class="text-premium-muted leading-relaxed">
+                        Unlike a scalar quantity (which has magnitude only, like mass or temperature), a <strong>vector</strong> possesses both <strong>magnitude</strong> (length) and a definite <strong>direction</strong>. In 2D coordinate geometry, vectors can be expressed algebraically or graphically.
+                    </p>
+
+                    <div class="grid md:grid-cols-2 gap-6 pt-4">
+                        <div class="bg-premium-dark p-6 rounded-xl border border-premium-border">
+                            <h4 class="font-bold text-lg text-white mb-2"><i class="fa-solid fa-table-columns text-premium-blue mr-2"></i>Column Vector Form</h4>
+                            <p class="text-sm text-premium-muted mb-4">Represents net horizontal displacement \(x\) and vertical displacement \(y\).</p>
+                            <div class="math-block">\(\mathbf{a} = \begin{pmatrix} x \\ y \end{pmatrix}\)</div>
+                        </div>
+                        <div class="bg-premium-dark p-6 rounded-xl border border-premium-border">
+                            <h4 class="font-bold text-lg text-white mb-2"><i class="fa-solid fa-plus text-premium-yellow mr-2"></i>Unit Vector Form</h4>
+                            <p class="text-sm text-premium-muted mb-4">Expressed in terms of standard orthogonal unit vectors \(\mathbf{i}\) and \(\mathbf{j}\).</p>
+                            <div class="math-block yellow">\(\mathbf{a} = x\mathbf{i} + y\mathbf{j}\)</div>
+                        </div>
+                    </div>
+
+                    <h3 class="text-2xl font-bold text-premium-yellow pt-6">Fundamental Rules of Vector Algebra</h3>
+                    <ul class="space-y-4 text-premium-muted">
+                        <li class="flex items-start bg-premium-dark/50 p-4 rounded-xl border border-premium-border">
+                            <i class="fa-solid fa-arrow-right text-premium-blue mt-1 mr-3"></i>
+                            <div>
+                                <strong class="text-white">Direction Reversal:</strong> Reversing the endpoints of a vector negates its value. 
+                                <div class="math-block">\(\vec{AB} = -\vec{BA}\)</div>
+                            </div>
+                        </li>
+                        <li class="flex items-start bg-premium-dark/50 p-4 rounded-xl border border-premium-border">
+                            <i class="fa-solid fa-arrow-right text-premium-blue mt-1 mr-3"></i>
+                            <div>
+                                <strong class="text-white">Scalar Multiplication:</strong> Multiplying a vector by scalar \(k\) scales its magnitude by \(|k|\). If \(k > 0\), the direction remains parallel. If \(k < 0\), the direction is reversed.
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ================= SECTION 2: MAGNITUDE & UNIT VECTORS ================= -->
+            <section id="view-magnitude" class="section-view space-y-8">
+                <div class="flex items-center border-b border-premium-border pb-4">
+                    <span class="w-12 h-12 rounded-xl bg-premium-blue/20 flex items-center justify-center text-premium-blueglow text-xl font-bold mr-4 border border-premium-blue/40">2</span>
+                    <div>
+                        <h2 class="text-3xl font-bold text-white">Magnitude & Unit Vectors</h2>
+                        <p class="text-premium-muted text-sm">Calculating lengths and normalizing directional vectors.</p>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-8 rounded-2xl space-y-6">
+                    <h3 class="text-2xl font-bold text-premium-yellow">Calculating Magnitude</h3>
+                    <p class="text-premium-muted">
+                        The magnitude (or length) of a vector \(\mathbf{v} = \begin{pmatrix} x \\ y \end{pmatrix}\) is derived directly from Pythagoras' Theorem across the coordinate axes:
+                    </p>
+                    <div class="math-block">\(|\mathbf{v}| = \sqrt{x^2 + y^2}\)</div>
+
+                    <h3 class="text-2xl font-bold text-premium-yellow pt-6">Unit Vector Normalization</h3>
+                    <p class="text-premium-muted">
+                        A unit vector \(\hat{\mathbf{v}}\) is a vector pointing in the exact same direction as \(\mathbf{v}\) but scaled down or up to have a magnitude of exactly 1.
+                    </p>
+                    <div class="math-block yellow">\(\hat{\mathbf{v}} = \frac{1}{|\mathbf{v}|} \mathbf{v} = \frac{1}{\sqrt{x^2 + y^2}} \begin{pmatrix} x \\ y \end{pmatrix}\)</div>
+
+                    <div class="bg-premium-dark p-6 rounded-xl border border-premium-border mt-4">
+                        <h4 class="font-bold text-white mb-2"><i class="fa-solid fa-lightbulb text-premium-yellow mr-2"></i>Worked Example</h4>
+                        <p class="text-premium-muted text-sm mb-3">Find the unit vector in the direction of \(\mathbf{v} = 3\mathbf{i} - 4\mathbf{j}\).</p>
+                        <ol class="list-decimal list-inside space-y-2 text-sm text-premium-muted">
+                            <li>Calculate magnitude: \(|\mathbf{v}| = \sqrt{3^2 + (-4)^2} = \sqrt{9 + 16} = \sqrt{25} = 5\).</li>
+                            <li>Divide vector by its magnitude: \(\hat{\mathbf{v}} = \frac{1}{5}(3\mathbf{i} - 4\mathbf{j}) = 0.6\mathbf{i} - 0.8\mathbf{j}\).</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= SECTION 3: VECTOR PATHS & ROUTES ================= -->
+            <section id="view-paths" class="section-view space-y-8">
+                <div class="flex items-center border-b border-premium-border pb-4">
+                    <span class="w-12 h-12 rounded-xl bg-premium-yellow/20 flex items-center justify-center text-premium-yellow text-xl font-bold mr-4 border border-premium-yellow/40">3</span>
+                    <div>
+                        <h2 class="text-3xl font-bold text-white">Vector Paths & Geometric Routes</h2>
+                        <p class="text-premium-muted text-sm">Advanced strategies for traversing polygons and expressing unknown vectors in terms of bases.</p>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-8 rounded-2xl space-y-8">
+                    <div>
+                        <h3 class="text-2xl font-bold text-premium-yellow mb-3">The Golden Rule of Path Traversal</h3>
+                        <p class="text-premium-muted leading-relaxed mb-4">
+                            In Add Math vector questions, you are almost always given base vectors (e.g., \(\vec{OA} = \mathbf{a}\), \(\vec{OB} = \mathbf{b}\)) and asked to find complex routes like \(\vec{PQ}\) or position vectors of intersection points. 
+                        </p>
+                        <div class="math-block text-center text-xl">\(\vec{AC} = \vec{AB} + \vec{BC}\)</div>
+                        <p class="text-premium-muted text-sm mt-3">
+                            <strong>Crucial Navigation Rule:</strong> To find a vector from point A to point C, you can take <em>any continuous detour path</em> through intermediate nodes (like B). If you travel <em>against</em> a defined arrow on a diagram, you must invert its sign (multiply by \(-1\)).
+                        </p>
+                    </div>
+
+                    <div class="grid lg:grid-cols-2 gap-8 pt-4">
+                        <div class="bg-premium-dark p-6 rounded-xl border border-premium-border space-y-4">
+                            <h4 class="font-bold text-lg text-white">Step-by-Step Problem Solving Strategy</h4>
+                            <ul class="space-y-3 text-sm text-premium-muted">
+                                <li class="flex items-start">
+                                    <span class="bg-premium-yellow text-premium-black font-bold w-6 h-6 rounded-full flex items-center justify-center text-xs mr-3 flex-shrink-0 mt-0.5">1</span>
+                                    <span><strong>Identify Terminals:</strong> Clearly locate your start point and destination point on the given geometric figure.</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="bg-premium-yellow text-premium-black font-bold w-6 h-6 rounded-full flex items-center justify-center text-xs mr-3 flex-shrink-0 mt-0.5">2</span>
+                                    <span><strong>Trace Known Routes:</strong> Look for a sequence of edges where the vectors are already defined or can be easily inferred from polygon properties (parallelogram, trapezium, midpoint ratios).</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="bg-premium-yellow text-premium-black font-bold w-6 h-6 rounded-full flex items-center justify-center text-xs mr-3 flex-shrink-0 mt-0.5">3</span>
+                                    <span><strong>Simplify Algebra:</strong> Collect like terms of \(\mathbf{a}\) and \(\mathbf{b}\) carefully. Factorize where necessary.</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-premium-dark p-6 rounded-xl border border-premium-border flex flex-col justify-center items-center">
+                            <h4 class="font-bold text-lg text-white mb-4">Parallelogram Geometry Check</h4>
+                            <svg width="220" height="130" viewBox="0 0 250 150" class="svg-diagram mb-4">
+                                <polygon points="20,130 180,130 230,30 70,30" fill="none" stroke="#3b82f6" stroke-width="2"/>
+                                <line x1="20" y1="130" x2="180" y2="130" stroke="#fbbf24" stroke-width="3" marker-end="url(#arrow-yellow)"/>
+                                <text x="100" y="145" fill="#fbbf24" font-family="math" font-style="italic">a</text>
+                                <line x1="20" y1="130" x2="70" y2="30" stroke="#ef4444" stroke-width="3" marker-end="url(#arrow-red)"/>
+                                <text x="30" y="70" fill="#ef4444" font-family="math" font-style="italic">b</text>
+                                <text x="5" y="140" fill="#fff">O</text><text x="190" y="140" fill="#fff">A</text><text x="60" y="20" fill="#fff">B</text><text x="240" y="20" fill="#fff">C</text>
+                                <defs>
+                                    <marker id="arrow-yellow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#fbbf24"/></marker>
+                                    <marker id="arrow-red" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#ef4444"/></marker>
+                                </defs>
+                            </svg>
+                            <p class="text-xs text-premium-muted text-center">In parallelogram OACB: \(\vec{OC} = \mathbf{a} + \mathbf{b}\) and \(\vec{AB} = \mathbf{b} - \mathbf{a}\).</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= SECTION 4: MASTER FORMULAS ================= -->
+            <section id="view-formulas" class="section-view space-y-8">
+                <div class="flex items-center border-b border-premium-border pb-4">
+                    <span class="w-12 h-12 rounded-xl bg-premium-blue/20 flex items-center justify-center text-premium-blueglow text-xl font-bold mr-4 border border-premium-blue/40">4</span>
+                    <div>
+                        <h2 class="text-3xl font-bold text-white">Master Formulas & Theorems</h2>
+                        <p class="text-premium-muted text-sm">Essential formulas for position vectors, division of line segments, and ratios.</p>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-3 gap-6">
+                    <div class="glass-panel p-6 rounded-2xl border-t-4 border-t-premium-blue space-y-4">
+                        <h3 class="text-xl font-bold text-white"><i class="fa-solid fa-crosshairs text-premium-blue mr-2"></i>Position Vector</h3>
+                        <p class="text-sm text-premium-muted">A vector relative to origin \(O(0,0)\). The vector between two position vectors \(\mathbf{a}\) and \(\mathbf{b}\):</p>
+                        <div class="math-block yellow text-center">\(\vec{AB} = \mathbf{b} - \mathbf{a}\)</div>
+                        <p class="text-xs text-premium-muted italic">"Position of destination minus position of origin."</p>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl border-t-4 border-t-premium-yellow space-y-4">
+                        <h3 class="text-xl font-bold text-white"><i class="fa-solid fa-divide text-premium-yellow mr-2"></i>Ratio Theorem</h3>
+                        <p class="text-sm text-premium-muted">If point \(P\) divides line \(AB\) in ratio \(m:n\):</p>
+                        <div class="math-block text-center">\(\vec{OP} = \frac{n\mathbf{a} + m\mathbf{b}}{m+n}\)</div>
+                        <p class="text-xs text-premium-muted">Crucial for dividing internal segments precisely.</p>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-2xl border-t-4 border-t-red-500 space-y-4">
+                        <h3 class="text-xl font-bold text-white"><i class="fa-solid fa-arrows-up-down text-red-500 mr-2"></i>Parallelism</h3>
+                        <p class="text-sm text-premium-muted">Two vectors \(\mathbf{p}\) and \(\mathbf{q}\) are parallel if one is a scalar multiple of the other:</p>
+                        <div class="math-block yellow text-center">\(\mathbf{p} = k\mathbf{q}\)</div>
+                        <p class="text-xs text-premium-muted">Used extensively in collinearity proofs.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= SECTION 5: COLLINEARITY & RATIOS ================= -->
+            <section id="view-collinearity" class="section-view space-y-8">
+                <div class="flex items-center border-b border-premium-border pb-4">
+                    <span class="w-12 h-12 rounded-xl bg-premium-yellow/20 flex items-center justify-center text-premium-yellow text-xl font-bold mr-4 border border-premium-yellow/40">5</span>
+                    <div>
+                        <h2 class="text-3xl font-bold text-white">Collinearity & Intersecting Lines</h2>
+                        <p class="text-premium-muted text-sm">Advanced proofs for straight-line points and simultaneous coefficient equating.</p>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-8 rounded-2xl space-y-6">
+                    <h3 class="text-2xl font-bold text-premium-yellow">Proving Collinearity</h3>
+                    <p class="text-premium-muted leading-relaxed">
+                        Three points \(A, B, C\) lie on the exact same straight line (collinear) if and only if:
+                    </p>
+                    <ol class="list-decimal list-inside space-y-2 text-premium-muted">
+                        <li>The vectors connecting them are parallel: \(\vec{AB} = k\vec{BC}\).</li>
+                        <li>They share a <strong>common point</strong> (in this case, point \(B\)). Because line \(AB\) and line \(BC\) share \(B\) and have identical slopes, they form one continuous straight line.</li>
+                    </ol>
+
+                    <h3 class="text-2xl font-bold text-premium-yellow pt-6">The "Equating Coefficients" Trick for Intersections</h3>
+                    <p class="text-premium-muted leading-relaxed">
+                        When two lines intersect at an unknown point \(X\) (e.g., \(AC\) and \(OB\)), exam questions require finding the ratio of intersection. The winning strategy is to express \(\vec{OX}\) in <strong>two independent ways</strong> using parameters \(\lambda\) and \(\mu\), then equate the coefficients of \(\mathbf{a}\) and \(\mathbf{b}\).
+                    </p>
+
+                    <div class="bg-premium-dark p-6 rounded-xl border border-premium-border font-mono text-xs space-y-2 text-premium-muted">
+                        <p class="text-yellow-400">// Route 1: OX via path O -> A -> C</p>
+                        <p class="text-white">\(\vec{OX} = \vec{OA} + \lambda\vec{AC} = (1-\lambda)\mathbf{a} + 3\lambda\mathbf{b}\)</p>
+                        <p class="text-blue-400 pt-2">// Route 2: OX via direct path</p>
+                        <p class="text-white">\(\vec{OX} = \mu\vec{OB} = 2\mu\mathbf{a} + \mu\mathbf{b}\)</p>
+                        <p class="text-red-400 pt-2">// Equate coefficients of a and b to solve simultaneous equations for λ and μ.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= SECTION 6: INTERACTIVE GRAPH ================= -->
+            <section id="view-interactive" class="section-view space-y-8">
+                <div class="flex items-center border-b border-premium-border pb-4">
+                    <span class="w-12 h-12 rounded-xl bg-premium-blue/20 flex items-center justify-center text-premium-blueglow text-xl font-bold mr-4 border border-premium-blue/40">6</span>
+                    <div>
+                        <h2 class="text-3xl font-bold text-white">Interactive Vector Playground</h2>
+                        <p class="text-premium-muted text-sm">Visualize vector addition \(\mathbf{a} + \mathbf{b}\) using live coordinate sliders.</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col lg:flex-row gap-8 glass-panel p-6 rounded-2xl">
+                    <div class="lg:w-1/3 space-y-6">
+                        <div class="bg-premium-dark p-5 rounded-xl border border-premium-border">
+                            <h3 class="font-bold text-red-400 mb-4 flex items-center"><i class="fa-solid fa-arrow-right mr-2"></i>Vector a</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="flex justify-between text-sm text-premium-muted mb-1">x (i): <span id="a_x_val" class="font-mono text-white">4</span></label>
+                                    <input type="range" id="a_x" min="-10" max="10" value="4" class="w-full accent-red-500">
+                                </div>
+                                <div>
+                                    <label class="flex justify-between text-sm text-premium-muted mb-1">y (j): <span id="a_y_val" class="font-mono text-white">2</span></label>
+                                    <input type="range" id="a_y" min="-10" max="10" value="2" class="w-full accent-red-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-premium-dark p-5 rounded-xl border border-premium-border">
+                            <h3 class="font-bold text-premium-blueglow mb-4 flex items-center"><i class="fa-solid fa-arrow-right mr-2"></i>Vector b</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="flex justify-between text-sm text-premium-muted mb-1">x (i): <span id="b_x_val" class="font-mono text-white">-2</span></label>
+                                    <input type="range" id="b_x" min="-10" max="10" value="-2" class="w-full accent-blue-500">
+                                </div>
+                                <div>
+                                    <label class="flex justify-between text-sm text-premium-muted mb-1">y (j): <span id="b_y_val" class="font-mono text-white">5</span></label>
+                                    <input type="range" id="b_y" min="-10" max="10" value="5" class="w-full accent-blue-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-premium-gray/50 p-5 rounded-xl border border-premium-yellow shadow-neon-yellow">
+                            <h3 class="font-bold text-premium-yellow mb-2">Resultant \(\mathbf{a} + \mathbf{b}\)</h3>
+                            <div class="text-2xl font-mono text-center mt-3 text-white" id="resultant_text">
+                                \(\begin{pmatrix} 2 \\ 7 \end{pmatrix}\)
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:w-2/3 flex justify-center items-center bg-premium-dark rounded-xl border border-premium-border p-2 overflow-hidden relative min-h-[450px]">
+                        <canvas id="vectorCanvas" width="550" height="550" class="max-w-full h-auto rounded cursor-crosshair"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= SECTION 7: WORKED EXAMPLES ================= -->
+            <section id="view-examples" class="section-view space-y-8">
+                <div class="flex items-center border-b border-premium-border pb-4">
+                    <span class="w-12 h-12 rounded-xl bg-premium-blue/20 flex items-center justify-center text-premium-blueglow text-xl font-bold mr-4 border border-premium-blue/40">7</span>
+                    <div>
+                        <h2 class="text-3xl font-bold text-white">Worked Exam Examples</h2>
+                        <p class="text-premium-muted text-sm">Detailed step-by-step solutions to typical Cambridge O Level / Add Math past paper problems.</p>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-8 rounded-2xl space-y-6">
+                    <h3 class="text-2xl font-bold text-premium-yellow">Example: Triangle Ratio & Vector Paths</h3>
+                    <p class="text-premium-muted leading-relaxed">
+                        In \(\triangle OAB\), \(\vec{OA} = 6\mathbf{a}\) and \(\vec{OB} = 9\mathbf{b}\). Point \(P\) lies on \(AB\) such that \(AP:PB = 1:2\). Find \(\vec{OP}\) in terms of \(\mathbf{a}\) and \(\mathbf{b}\).
+                    </p>
+                    
+                    <div class="flex flex-col lg:flex-row gap-8 items-center mt-6">
+                        <!-- Mathematical SVG Diagram -->
+                        <div class="w-full lg:w-5/12 flex justify-center bg-premium-dark p-6 rounded-xl border border-premium-border shadow-inner relative overflow-hidden">
+                            <div class="absolute inset-0 bg-gradient-to-tr from-premium-blue/5 to-premium-yellow/5"></div>
+                            <svg width="260" height="200" viewBox="0 0 260 200" class="svg-diagram relative z-10">
+                                <!-- Triangle Base -->
+                                <polygon points="40,170 130,40 230,170" fill="none" stroke="#2563eb" stroke-width="2"/>
+                                <!-- Vectors -->
+                                <line x1="40" y1="170" x2="130" y2="40" stroke="#fbbf24" stroke-width="3" marker-end="url(#arrow-yellow)"/>
+                                <line x1="40" y1="170" x2="230" y2="170" stroke="#ef4444" stroke-width="3" marker-end="url(#arrow-red)"/>
+                                <!-- Route OP -->
+                                <line x1="40" y1="170" x2="163.3" y2="83.3" stroke="#a3a3a3" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrow-gray)"/>
+                                
+                                <!-- Points -->
+                                <circle cx="40" cy="170" r="4" fill="#fff"/>
+                                <circle cx="130" cy="40" r="4" fill="#fff"/>
+                                <circle cx="230" cy="170" r="4" fill="#fff"/>
+                                <circle cx="163.3" cy="83.3" r="4" fill="#fff"/>
+
+                                <!-- Labels -->
+                                <text x="15" y="185" fill="#fff" font-weight="bold" font-size="16">O</text>
+                                <text x="125" y="25" fill="#fff" font-weight="bold" font-size="16">A</text>
+                                <text x="240" y="185" fill="#fff" font-weight="bold" font-size="16">B</text>
+                                <text x="175" y="80" fill="#fff" font-weight="bold" font-size="16">P</text>
+
+                                <!-- Vector values -->
+                                <text x="50" y="100" fill="#fbbf24" font-family="math" font-style="italic" font-weight="bold">6a</text>
+                                <text x="130" y="195" fill="#ef4444" font-family="math" font-style="italic" font-weight="bold">9b</text>
+                                
+                                <!-- Ratios -->
+                                <text x="155" y="55" fill="#a3a3a3" font-size="14" font-weight="bold">1</text>
+                                <text x="205" y="120" fill="#a3a3a3" font-size="14" font-weight="bold">2</text>
+                                
+                                <defs>
+                                    <marker id="arrow-gray" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a3a3a3"/></marker>
+                                </defs>
+                            </svg>
+                        </div>
+
+                        <!-- Step-by-Step Equations -->
+                        <div class="w-full lg:w-7/12 space-y-4">
+                            <div class="bg-premium-dark p-5 rounded-xl border border-premium-border">
+                                <p class="text-white text-sm font-bold mb-2"><i class="fa-solid fa-arrow-right text-premium-blue mr-2"></i>Step 1: Find vector AB</p>
+                                <div class="math-block bg-black/50 border-l-premium-blue">\(\vec{AB} = \vec{AO} + \vec{OB} = -6\mathbf{a} + 9\mathbf{b}\)</div>
+                            </div>
+                            
+                            <div class="bg-premium-dark p-5 rounded-xl border border-premium-border">
+                                <p class="text-white text-sm font-bold mb-2"><i class="fa-solid fa-divide text-premium-yellow mr-2"></i>Step 2: Express AP</p>
+                                <p class="text-xs text-premium-muted mb-2">Since \(AP:PB = 1:2\), the segment \(AP\) is exactly \(\frac{1}{3}\) of the total vector length \(AB\).</p>
+                                <div class="math-block bg-black/50 border-l-premium-yellow">\(\vec{AP} = \frac{1}{3}\vec{AB} = \frac{1}{3}(-6\mathbf{a} + 9\mathbf{b}) = -2\mathbf{a} + 3\mathbf{b}\)</div>
+                            </div>
+                            
+                            <div class="bg-premium-dark p-5 rounded-xl border border-premium-border shadow-[0_0_15px_rgba(251,191,36,0.05)]">
+                                <p class="text-white text-sm font-bold mb-2"><i class="fa-solid fa-route text-red-400 mr-2"></i>Step 3: Find OP via continuous path O &rarr; A &rarr; P</p>
+                                <div class="math-block bg-black/50 border-l-red-500">\(\vec{OP} = \vec{OA} + \vec{AP} = 6\mathbf{a} + (-2\mathbf{a} + 3\mathbf{b}) = 4\mathbf{a} + 3\mathbf{b}\)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= SECTION 8: QUIZ ================= -->
+            <section id="view-quiz" class="section-view space-y-8">
+                <div class="bg-gradient-to-br from-[#0f172a] to-[#1e1b4b] rounded-3xl p-8 md:p-12 shadow-2xl border border-premium-blue/50 relative overflow-hidden">
+                    <div class="absolute -top-20 -right-20 w-64 h-64 bg-premium-blue rounded-full mix-blend-screen filter blur-[100px] opacity-40"></div>
+                    
+                    <div class="text-center mb-10 relative z-10">
+                        <h2 class="text-4xl md:text-5xl font-black mb-4 text-white drop-shadow-lg"><i class="fa-solid fa-skull-crossbones text-red-500 mr-3 animate-pulse"></i>The Ultimate Hard Quiz</h2>
+                        <p class="text-premium-blueglow text-lg font-medium max-w-2xl mx-auto">40 Rigorous Exam-Style Questions covering magnitude, unit vectors, polygons, ratio theorems, and collinearity.</p>
+                    </div>
+
+                    <div id="quizContainer" class="bg-premium-black/80 backdrop-blur-md rounded-2xl p-6 md:p-10 border border-premium-border relative min-h-[420px] z-10">
+                        <div class="flex justify-between items-center mb-8 border-b border-premium-border pb-4">
+                            <span id="questionCounter" class="font-bold text-premium-muted uppercase tracking-widest text-sm bg-premium-gray px-3 py-1 rounded">Q 1 / 40</span>
+                            <span class="bg-premium-dark text-white border border-premium-blue px-4 py-1.5 rounded-full text-sm font-bold shadow-neon-blue">Score: <span id="scoreDisplay" class="text-premium-yellow">0</span></span>
+                        </div>
+
+                        <div id="diagramArea" class="hidden flex justify-center mb-6 bg-premium-dark rounded-xl p-4 border border-premium-border"></div>
+
+                        <div id="questionText" class="text-xl md:text-2xl font-bold mb-8 min-h-[70px] leading-relaxed text-white">
+                            Loading sequence...
+                        </div>
+
+                        <div id="optionsContainer" class="grid md:grid-cols-2 gap-4"></div>
+                        
+                        <div id="feedbackBox" class="hidden mt-8 p-5 rounded-xl text-center font-bold text-lg transition-all border"></div>
+
+                        <div class="mt-8 text-right">
+                            <button id="nextBtn" class="hidden bg-premium-blue text-white px-8 py-3 rounded-xl shadow-neon-blue hover:bg-blue-600 transition font-bold text-lg">Next Vector <i class="fa-solid fa-angles-right ml-2"></i></button>
+                        </div>
+                        
+                        <div id="resultScreen" class="hidden absolute inset-0 bg-premium-black/95 backdrop-blur-xl rounded-2xl flex flex-col items-center justify-center p-8 z-20 text-center">
+                            <i class="fa-solid fa-trophy text-8xl text-premium-yellow mb-6 drop-shadow-[0_0_30px_rgba(251,191,36,0.8)]"></i>
+                            <h3 class="text-4xl font-black text-white mb-2">Mastery Complete</h3>
+                            <p class="text-2xl text-premium-muted mb-8">Final Score: <span id="finalScore" class="font-black text-premium-yellow text-4xl mx-2">0</span> / 40</p>
+                            <div id="performanceMessage" class="mb-8 text-lg max-w-md"></div>
+                            <button onclick="switchSection('home')" class="bg-premium-blue text-white px-8 py-4 rounded-xl shadow-neon-blue hover:bg-blue-600 transition font-bold text-xl uppercase tracking-wide">Return to Dashboard</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <footer class="mt-16 text-center text-sm font-bold text-premium-muted tracking-widest border-t border-premium-border pt-6 pb-2">
+                MADE BY K210209<span class="text-premium-yellow">♤</span> STUDIOS
+            </footer>
+        </div>
+    </main>
+
+    <script>
+        // --- Navigation Controller ---
+        const sidebar = document.getElementById('sidebar');
+        const openBtn = document.getElementById('openSidebar');
+        const closeBtn = document.getElementById('closeSidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        const headerTitle = document.getElementById('headerTitle');
+
+        const sectionTitles = {
+            'home': 'Home Dashboard',
+            'notation': 'Vector Notation & Basics',
+            'magnitude': 'Magnitude & Unit Vectors',
+            'paths': 'Vector Paths & Routes',
+            'formulas': 'Master Formulas & Theorems',
+            'collinearity': 'Collinearity & Ratios',
+            'interactive': 'Interactive Vector Playground',
+            'examples': 'Worked Exam Examples',
+            'quiz': 'Hard 40-Q Exam Quiz'
+        };
+
+        function toggleSidebar() {
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        openBtn.addEventListener('click', toggleSidebar);
+        closeBtn.addEventListener('click', toggleSidebar);
+        overlay.addEventListener('click', toggleSidebar);
+
+        function switchSection(sectionId) {
+            document.querySelectorAll('.section-view').forEach(el => el.classList.remove('active'));
+            const targetView = document.getElementById(`view-${sectionId}`);
+            if (targetView) targetView.classList.add('active');
+
+            document.querySelectorAll('.nav-link').forEach(btn => {
+                btn.classList.remove('bg-premium-gray/50', 'text-white', 'border-premium-border');
+                btn.classList.add('text-premium-muted', 'border-transparent');
+                if (btn.getAttribute('data-target') === sectionId) {
+                    btn.classList.add('bg-premium-gray/50', 'text-white', 'border-premium-border');
+                    btn.classList.remove('text-premium-muted', 'border-transparent');
+                }
+            });
+
+            if (headerTitle && sectionTitles[sectionId]) {
+                headerTitle.textContent = sectionTitles[sectionId];
+            }
+
+            if (window.innerWidth < 768 && !sidebar.classList.contains('-translate-x-full')) {
+                toggleSidebar();
+            }
+
+            const mainScroll = document.getElementById('mainScroll');
+            if (mainScroll) mainScroll.scrollTop = 0;
+
+            if (window.MathJax) {
+                MathJax.typesetPromise().catch(err => console.log(err));
+            }
+        }
+
+        // --- Interactive Canvas Controller ---
+        const canvas = document.getElementById('vectorCanvas');
+        const ctx = canvas.getContext('2d');
+        const a_x = document.getElementById('a_x'), a_y = document.getElementById('a_y');
+        const b_x = document.getElementById('b_x'), b_y = document.getElementById('b_y');
+        const a_x_val = document.getElementById('a_x_val'), a_y_val = document.getElementById('a_y_val');
+        const b_x_val = document.getElementById('b_x_val'), b_y_val = document.getElementById('b_y_val');
+        const resultant_text = document.getElementById('resultant_text');
+
+        const scale = 22;
+        const originX = 275;
+        const originY = 275;
+
+        function drawGrid() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = '#1f1f1f';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= canvas.width; i += scale) {
+                ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, canvas.height); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(canvas.width, i); ctx.stroke();
+            }
+            ctx.strokeStyle = '#52525b';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(originX, 0); ctx.lineTo(originX, canvas.height); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0, originY); ctx.lineTo(canvas.width, originY); ctx.stroke();
+        }
+
+        function drawArrow(fromX, fromY, toX, toY, color, width=3, dashed=false) {
+            const headlen = 10;
+            const dx = toX - fromX;
+            const dy = toY - fromY;
+            const angle = Math.atan2(dy, dx);
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = width;
+            if (dashed) ctx.setLineDash([6, 6]); else ctx.setLineDash([]);
+            ctx.beginPath(); ctx.moveTo(fromX, fromY); ctx.lineTo(toX, toY); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.beginPath(); ctx.moveTo(toX, toY);
+            ctx.lineTo(toX - headlen * Math.cos(angle - Math.PI / 6), toY - headlen * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(toX - headlen * Math.cos(angle + Math.PI / 6), toY - headlen * Math.sin(angle + Math.PI / 6));
+            ctx.lineTo(toX, toY); ctx.fill();
+        }
+
+        function updateCanvas() {
+            if (!canvas) return;
+            const ax = parseInt(a_x.value), ay = parseInt(a_y.value);
+            const bx = parseInt(b_x.value), by = parseInt(b_y.value);
+            a_x_val.textContent = ax; a_y_val.textContent = ay;
+            b_x_val.textContent = bx; b_y_val.textContent = by;
+            const rx = ax + bx, ry = ay + by;
+            resultant_text.innerHTML = `\\(\\begin{pmatrix} ${rx} \\\\ ${ry} \\end{pmatrix}\\)`;
+            if(window.MathJax) MathJax.typesetPromise([resultant_text]);
+            drawGrid();
+            const aX_c = originX + (ax * scale), aY_c = originY - (ay * scale);
+            const bX_c = originX + (bx * scale), bY_c = originY - (by * scale);
+            const rX_c = originX + (rx * scale), rY_c = originY - (ry * scale);
+            drawArrow(originX, originY, aX_c, aY_c, '#ef4444');
+            drawArrow(originX, originY, bX_c, bY_c, 'rgba(59, 130, 246, 0.4)', 2, true);
+            drawArrow(aX_c, aY_c, rX_c, rY_c, '#3b82f6');
+            drawArrow(originX, originY, rX_c, rY_c, '#fbbf24', 4);
+        }
+
+        [a_x, a_y, b_x, b_y].forEach(el => el.addEventListener('input', updateCanvas));
+        updateCanvas();
+
+        // --- 40 Hard Question Quiz Engine ---
+        const quizData = [
+            { q: "Given \\(\\mathbf{p} = k\\mathbf{i} + 12\\mathbf{j}\\) and \\(|\\mathbf{p}| = 13\\). Find the possible values of k.", options: ["\\(\\pm 5\\)", "\\(5\\) only", "\\(\\pm 1\\)", "Cannot be determined"], ans: 0 },
+            { q: "Vector \\(\\mathbf{u} = \\begin{pmatrix} 3 \\\\ -m \\end{pmatrix}\\). If the unit vector has a y-component of \\(-0.8\\), find \\(m\\) (\\(m>0\\)).", options: ["4", "5", "3", "0.8"], ans: 0 },
+            { q: "Find a vector of magnitude 20 in the direction of \\(-3\\mathbf{i} + 4\\mathbf{j}\\).", options: ["\\(-12\\mathbf{i} + 16\\mathbf{j}\\)", "\\(-15\\mathbf{i} + 20\\mathbf{j}\\)", "\\(12\\mathbf{i} - 16\\mathbf{j}\\)", "\\(-6\\mathbf{i} + 8\\mathbf{j}\\)"], ans: 0 },
+            { q: "If \\(\\vec{OA} = \\begin{pmatrix} 2 \\\\ 7 \\end{pmatrix}\\) and \\(\\vec{AB} = \\begin{pmatrix} -5 \\\\ 3 \\end{pmatrix}\\), find the distance of point B from the origin.", options: ["\\(\\sqrt{109}\\)", "10", "\\(\\sqrt{34}\\)", "109"], ans: 0 },
+            { q: "\\(\\mathbf{a} = 2\\mathbf{i} - \\mathbf{j}\\), \\(\\mathbf{b} = \\mathbf{i} + 3\\mathbf{j}\\). Find scalar \\(\\lambda\\) such that \\(\\mathbf{a} + \\lambda\\mathbf{b}\\) is parallel to the x-axis.", options: ["\\(1/3\\)", "\\(-1/3\\)", "3", "-3"], ans: 0 },
+            { q: "Find \\(\\mu\\) such that \\(\\mu\\mathbf{a} + \\mathbf{b}\\) is parallel to the y-axis.", options: ["\\(-0.5\\)", "0.5", "2", "-2"], ans: 0 },
+            { q: "Given \\(|\\mathbf{a}| = 5\\) and \\(|\\mathbf{b}| = 12\\) are perpendicular. What is \\(|\\mathbf{a} + \\mathbf{b}|\\)?", options: ["13", "17", "7", "60"], ans: 0 },
+            { q: "Position vectors P and Q are \\(3\\mathbf{i} + 2\\mathbf{j}\\) and \\(7\\mathbf{i} - \\mathbf{j}\\). Find the unit vector of \\(\\vec{PQ}\\).", options: ["\\(\\frac{1}{5}(4\\mathbf{i} - 3\\mathbf{j})\\)", "\\(\\frac{1}{5}(4\\mathbf{i} + 3\\mathbf{j})\\)", "\\(\\frac{1}{7}(4\\mathbf{i} - 3\\mathbf{j})\\)", "\\(4\\mathbf{i} - 3\\mathbf{j}\\)"], ans: 0 },
+            { q: "In regular hexagon ABCDEF with center O, \\(\\vec{OA} = \\mathbf{a}\\) and \\(\\vec{OB} = \\mathbf{b}\\). Express \\(\\vec{AB}\\).", options: ["\\(\\mathbf{b} - \\mathbf{a}\\)", "\\(\\mathbf{a} + \\mathbf{b}\\)", "\\(\\mathbf{a} - \\mathbf{b}\\)", "\\(2\\mathbf{b} - \\mathbf{a}\\)"], ans: 0 },
+            { q: "Using the same hexagon, express \\(\\vec{BC}\\).", options: ["\\(\\mathbf{b} - \\mathbf{a}\\)", "\\(-\\mathbf{a}\\)", "\\(\\mathbf{a}\\)", "\\(-\\mathbf{b}\\)"], ans: 1 },
+            { q: "Find \\(\\vec{AC}\\) in the hexagon.", options: ["\\(\\mathbf{b} - 2\\mathbf{a}\\)", "\\(2\\mathbf{b} - \\mathbf{a}\\)", "\\(\\mathbf{a} + \\mathbf{b}\\)", "\\(\\mathbf{b} - \\mathbf{a}\\)"], ans: 0 },
+            { q: "Find \\(\\vec{AD}\\) in the hexagon.", options: ["\\(2\\mathbf{b} - 2\\mathbf{a}\\)", "\\(-2\\mathbf{a}\\)", "\\(2\\mathbf{b}\\)", "\\(2\\mathbf{a} - 2\\mathbf{b}\\)"], ans: 1 },
+            { q: "OACB is a parallelogram. \\(\\vec{OA}=\\mathbf{a}\\), \\(\\vec{OB}=\\mathbf{b}\\). M is midpoint of AC. Find \\(\\vec{OM}\\).", options: ["\\(\\mathbf{a} + 0.5\\mathbf{b}\\)", "\\(0.5\\mathbf{a} + \\mathbf{b}\\)", "\\(\\mathbf{a} + \\mathbf{b}\\)", "\\(0.5(\\mathbf{a} + \\mathbf{b})\\)"], ans: 0 },
+            { q: "In \\(\\triangle OAB\\), P is on AB such that AP:PB = 2:1. \\(\\vec{OA}=\\mathbf{a}\\), \\(\\vec{OB}=\\mathbf{b}\\). Find \\(\\vec{OP}\\).", options: ["\\(\\frac{1}{3}(\\mathbf{a} + 2\\mathbf{b})\\)", "\\(\\frac{1}{3}(2\\mathbf{a} + \\mathbf{b})\\)", "\\(\\frac{1}{2}(\\mathbf{a} + \\mathbf{b})\\)", "\\(\\frac{1}{3}(2\\mathbf{a} - \\mathbf{b})\\)"], ans: 0 },
+            { q: "If \\(\\vec{OP} = \\frac{1}{4}\\mathbf{a} + \\frac{3}{4}\\mathbf{b}\\), what is the ratio AP:PB?", options: ["3:1", "1:3", "4:3", "3:4"], ans: 0 },
+            { q: "Given \\(\\vec{OX} = 2\\mathbf{a} + 3\\mathbf{b}\\) and \\(\\vec{OY} = k\\mathbf{a} + 9\\mathbf{b}\\). If O, X, Y are collinear, find k.", options: ["6", "1.5", "2/3", "4"], ans: 0 },
+            { q: "Points A, B, C have position vectors \\(\\mathbf{a}, \\mathbf{b}, 3\\mathbf{b} - 2\\mathbf{a}\\). Which statement is true?", options: ["A, B, C are collinear", "A, B, C form a right triangle", "\\(\\vec{AB}\\) is parallel to \\(\\mathbf{a}\\)", "\\(\\vec{BC} = 2\\vec{AB}\\)"], ans: 0 },
+            { q: "What is the ratio AB:BC from the previous question?", options: ["1:2", "1:3", "2:1", "3:1"], ans: 0 },
+            { q: "If \\(\\vec{CD} = \\lambda(3\\mathbf{i} - 2\\mathbf{j})\\) and \\(\\vec{EF} = \\mu(-6\\mathbf{i} + 4\\mathbf{j})\\), then CD and EF are...", options: ["Parallel", "Perpendicular", "Intersecting at one point", "Equal"], ans: 0 },
+            { q: "\\(\\mathbf{u} = x\\mathbf{i} + 4\\mathbf{j}\\), \\(\\mathbf{v} = 3\\mathbf{i} + x\\mathbf{j}\\). If parallel, find positive x.", options: ["\\(\\sqrt{12}\\)", "12", "7", "1"], ans: 0 },
+            { q: "\\(\\vec{OX} = \\lambda(2\\mathbf{a} + \\mathbf{b})\\) and \\(\\vec{OX} = \\mathbf{a} + \\mu(\\mathbf{a} - \\mathbf{b})\\). Find \\(\\lambda\\).", options: ["1/3", "2/3", "1/2", "3/4"], ans: 0 },
+            { q: "Continuing, find \\(\\mu\\).", options: ["-1/3", "1/3", "2/3", "-2/3"], ans: 0 },
+            { q: "\\(\\mathbf{r} = (2+t)\\mathbf{i} + (5-3t)\\mathbf{j}\\). At what t is \\(\\mathbf{r}\\) parallel to the y-axis?", options: ["-2", "2", "5/3", "0"], ans: 0 },
+            { q: "At what t is \\(\\mathbf{r}\\) parallel to \\(\\mathbf{i} - \\mathbf{j}\\)?", options: ["3.5", "1.5", "-3.5", "2"], ans: 0 },
+            { q: "In \\(\\triangle OAB\\), M is midpoint of OA. N is on OB with ON:NB = 1:2. AN and BM intersect at X. Find \\(\\vec{OX}\\) with parameter h.", options: ["\\((1-h)\\mathbf{a} + \\frac{h}{3}\\mathbf{b}\\)", "\\((1-h)\\mathbf{a} + h\\mathbf{b}\\)", "\\(h\\mathbf{a} + (1-h)\\mathbf{b}\\)", "\\((1-h)\\mathbf{a} + \\frac{h}{2}\\mathbf{b}\\)"], ans: 0 },
+            { q: "Express \\(\\vec{OX}\\) using parameter k along BM.", options: ["\\(\\frac{k}{2}\\mathbf{a} + (1-k)\\mathbf{b}\\)", "\\(k\\mathbf{a} + (1-k)\\mathbf{b}\\)", "\\(\\frac{k}{2}\\mathbf{a} + k\\mathbf{b}\\)", "\\((1-k)\\mathbf{a} + \\frac{k}{2}\\mathbf{b}\\)"], ans: 0 },
+            { q: "Equating coefficients, find h.", options: ["3/5", "2/5", "1/2", "3/4"], ans: 0 },
+            { q: "Find the ratio AX:XN from the intersection.", options: ["3:2", "2:3", "3:5", "2:5"], ans: 0 },
+            { q: "Particle at \\(A(2, 3)\\) moves with velocity \\(\\mathbf{v} = 4\\mathbf{i} - \\mathbf{j}\\). Find its position after 3 seconds.", options: ["\\(14\\mathbf{i}\\)", "\\(12\\mathbf{i} - 3\\mathbf{j}\\)", "\\(10\\mathbf{i} + 2\\mathbf{j}\\)", "\\(6\\mathbf{i} + 2\\mathbf{j}\\)"], ans: 0 },
+            { q: "Particle P has \\(\\mathbf{r} = (1+2t)\\mathbf{i} + (4-t)\\mathbf{j}\\). Find its speed.", options: ["\\(\\sqrt{5}\\)", "5", "\\(\\sqrt{17}\\)", "2"], ans: 0 },
+            { q: "Do particles with intersecting paths necessarily collide?", options: ["No, unless they meet at the exact same time", "Yes", "Always", "Never"], ans: 0 },
+            { q: "If \\(\\vec{AB} = \\mathbf{c}\\) and \\(C\\) is the reflection of \\(B\\) in \\(A\\), find \\(\\vec{CB}\\).", options: ["\\(2\\mathbf{c}\\)", "\\(\\mathbf{c}\\)", "\\(-2\\mathbf{c}\\)", "0"], ans: 0 },
+            { q: "Position vectors A, B, C are \\(2\\mathbf{a}, 3\\mathbf{b}, \\lambda\\mathbf{a} + \\mu\\mathbf{b}\\). If C is midpoint of AB, find \\(\\lambda, \\mu\\).", options: ["\\(\\lambda=1, \\mu=1.5\\)", "\\(\\lambda=2, \\mu=3\\)", "\\(\\lambda=0.5, \\mu=1\\)", "None"], ans: 0 },
+            { q: "Find the vector of length 5 parallel to \\(3\\mathbf{i} + 4\\mathbf{j}\\).", options: ["\\(3\\mathbf{i} + 4\\mathbf{j}\\)", "\\(\\frac{3}{5}\\mathbf{i} + \\frac{4}{5}\\mathbf{j}\\)", "\\(15\\mathbf{i} + 20\\mathbf{j}\\)", "\\(-3\\mathbf{i} - 4\\mathbf{j}\\)"], ans: 0 },
+            { q: "\\(\\mathbf{p} = \\begin{pmatrix} 1 \\\\ 2 \\end{pmatrix}\\), \\(\\mathbf{q} = \\begin{pmatrix} -3 \\\\ 4 \\end{pmatrix}\\). Find \\(|2\\mathbf{p} - \\mathbf{q}|\\).", options: ["5", "25", "\\(\\sqrt{17}\\)", "0"], ans: 0 },
+            { q: "\\(OABC\\) is a trapezium with \\(\\vec{OA} = \\mathbf{a}\\), \\(\\vec{OC} = \\mathbf{c}\\), and \\(CB = 2OA\\). Find \\(\\vec{OB}\\).", options: ["\\(2\\mathbf{a} + \\mathbf{c}\\)", "\\(\\mathbf{a} + 2\\mathbf{c}\\)", "\\(2\\mathbf{a} - \\mathbf{c}\\)", "\\(\\mathbf{a} - 2\\mathbf{c}\\)"], ans: 0 },
+            { q: "Using the trapezium, find \\(\\vec{AB}\\).", options: ["\\(\\mathbf{a} + \\mathbf{c}\\)", "\\(\\mathbf{c} - \\mathbf{a}\\)", "\\(2\\mathbf{a} + \\mathbf{c}\\)", "\\(\\mathbf{c}\\)"], ans: 0 },
+            { q: "If \\(|\\mathbf{x}| = 3\\) and \\(\\mathbf{x}\\) makes \\(30^\\circ\\) with positive x-axis, find \\(\\mathbf{x}\\).", options: ["\\(\\frac{3\\sqrt{3}}{2}\\mathbf{i} + 1.5\\mathbf{j}\\)", "\\(1.5\\mathbf{i} + \\frac{3\\sqrt{3}}{2}\\mathbf{j}\\)", "\\(3\\mathbf{i} + 3\\sqrt{3}\\mathbf{j}\\)", "None"], ans: 0 },
+            { q: "What is the defining characteristic of a Unit Vector?", options: ["Its magnitude is exactly 1", "It starts at the origin", "It has no direction", "It is parallel to the x-axis"], ans: 0 },
+            { q: "Final Test: If \\(\\vec{AB} = 3\\mathbf{a}\\) and \\(\\vec{BC} = 4\\mathbf{a}\\), are A, B, C collinear?", options: ["Yes, they share point B and are scalar multiples", "No", "Only if a=0", "Perpendicular"], ans: 0 }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const counterText = document.getElementById('questionCounter');
+        const scoreText = document.getElementById('scoreDisplay');
+        const feedbackBox = document.getElementById('feedbackBox');
+        const nextBtn = document.getElementById('nextBtn');
+        const resultScreen = document.getElementById('resultScreen');
+        const finalScoreText = document.getElementById('finalScore');
+        const performanceMessage = document.getElementById('performanceMessage');
+
+        function loadQuizQuestion() {
+            if (!questionText) return;
+            feedbackBox.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            optionsContainer.innerHTML = '';
+            
+            const q = quizData[currentQuestion];
+            counterText.textContent = `Q ${currentQuestion + 1} / 40`;
+            questionText.innerHTML = q.q;
+            
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'bg-premium-dark border border-premium-border hover:border-premium-blue text-white py-4 px-6 rounded-xl shadow-sm text-left transition duration-300 text-lg group';
+                btn.innerHTML = `<span class="inline-block w-8 font-bold text-premium-blue group-hover:text-premium-yellow transition">${String.fromCharCode(65 + index)}.</span> ${opt}`;
+                btn.onclick = () => checkQuizAnswer(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+            
+            if(window.MathJax) {
+                MathJax.typesetPromise([questionText, optionsContainer]).catch(err => console.log(err));
+            }
+        }
+
+        function checkQuizAnswer(selectedIndex, btnElement) {
+            const allBtns = optionsContainer.querySelectorAll('button');
+            allBtns.forEach(b => {
+                b.disabled = true;
+                b.classList.add('opacity-75', 'cursor-not-allowed');
+            });
+            
+            const correctIndex = quizData[currentQuestion].ans;
+            feedbackBox.classList.remove('hidden');
+            nextBtn.classList.remove('hidden');
+
+            if (selectedIndex === correctIndex) {
+                score++;
+                scoreText.textContent = score;
+                btnElement.classList.remove('bg-premium-dark', 'border-premium-border', 'opacity-75');
+                btnElement.classList.add('bg-green-900/40', 'border-green-500', 'shadow-[0_0_15px_rgba(34,197,94,0.3)]');
+                feedbackBox.innerHTML = '<i class="fa-solid fa-check-circle text-green-400 mr-2"></i> Correct analysis!';
+                feedbackBox.className = 'mt-8 p-4 rounded-xl text-center font-bold text-lg bg-green-900/20 text-green-400 border border-green-500/50';
+            } else {
+                btnElement.classList.remove('bg-premium-dark', 'border-premium-border', 'opacity-75');
+                btnElement.classList.add('bg-red-900/40', 'border-red-500');
+                allBtns[correctIndex].classList.remove('bg-premium-dark', 'border-premium-border', 'opacity-75');
+                allBtns[correctIndex].classList.add('bg-green-900/40', 'border-green-500');
+                feedbackBox.innerHTML = '<i class="fa-solid fa-times-circle text-red-400 mr-2"></i> Incorrect trajectory.';
+                feedbackBox.className = 'mt-8 p-4 rounded-xl text-center font-bold text-lg bg-red-900/20 text-red-400 border border-red-500/50';
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestion++;
+            if (currentQuestion < 40) {
+                loadQuizQuestion();
+            } else {
+                showQuizResults();
+            }
+        });
+
+        function showQuizResults() {
+            document.getElementById('quizContainer').children[0].classList.add('hidden');
+            questionText.classList.add('hidden');
+            optionsContainer.classList.add('hidden');
+            feedbackBox.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            finalScoreText.textContent = score;
+
+            if(score === 40) {
+                performanceMessage.innerHTML = "<span class='text-green-400 font-bold'>Flawless!</span> You are an absolute master of Vector Geometry.";
+            } else if (score >= 32) {
+                performanceMessage.innerHTML = "<span class='text-premium-blueglow font-bold'>Outstanding!</span> Highly prepared for the exam.";
+            } else if (score >= 20) {
+                performanceMessage.innerHTML = "<span class='text-premium-yellow font-bold'>Solid Effort.</span> Review the vector paths and ratio theorems.";
+            } else {
+                performanceMessage.innerHTML = "<span class='text-red-400 font-bold'>Needs Practice.</span> Re-read the masterclass modules carefully.";
+            }
+        }
+
+        window.addEventListener('load', () => {
+            loadQuizQuestion();
+        });
+    </script>
+</body>
+  </html>
